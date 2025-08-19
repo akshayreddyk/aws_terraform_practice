@@ -1,136 +1,152 @@
-# Terraform Keywords Cheat Sheet
+# Terraform Practice
 
-*(Terraform ≥ 1.6)*
+This repository is designed to help you get started with Terraform and practice setting up infrastructure as code (IaC) on AWS.
+
+## What is Terraform?
+
+Terraform is an open-source infrastructure as code software tool created by HashiCorp. It allows you to define and provision infrastructure using a high-level configuration language. Terraform can manage both existing and popular service providers as well as custom in-house solutions.
 
 ---
 
-## 1  Top‑level & Common **Block Keywords**
+## Prerequisites
 
-| Keyword     | Purpose                                                            |
-| ----------- | ------------------------------------------------------------------ |
-| `terraform` | Configure Terraform itself (backend, CLI & provider requirements). |
-| `provider`  | Configure a plug‑in that talks to an API (AWS, Azure, GCP…).       |
-| `resource`  | Declare real‑world infrastructure to create/alter.                 |
-| `data`      | Read‑only lookup of infrastructure managed **outside** this run.   |
-| `module`    | Re‑use another folder/registry package as a sub‑stack.             |
-| `variable`  | Declare user‑supplied inputs.                                      |
-| `output`    | Expose values from a module to its caller.                         |
-| `locals`    | Define calculated constants/expressions.                           |
-| `import`    | *v1.5+:* adopt pre‑existing resources into state.                  |
-| `moved`     | Record a rename/refactor so state moves, not recreates.            |
-| `removed`   | Tell Terraform to forget a resource but **not** destroy it.        |
+1. **Install Terraform**:
+   - Download Terraform from the [official website](https://www.terraform.io/downloads).
+   - Follow the installation guide for your operating system.
 
-# What the terraform block does:
-1. It configures Terraform’s own behavior, like:
-2. Required Terraform CLI version
-3. Provider requirements
-4. Backend configuration for state storage
+2. **AWS CLI**:
+   - Install the AWS Command Line Interface (CLI) by following the [installation guide](https://aws.amazon.com/cli/).
+   - Configure your AWS CLI with your AWS credentials:
+     ```bash
+     aws configure
+     ```
+     Provide your `AWS Access Key ID`, `AWS Secret Access Key`, `Default region name`, and `Default output format`.
 
-**Examples**
+3. **AWS Account**:
+   - Ensure you have an active AWS account with permissions to create and manage resources.
+
+---
+
+## Getting Started with Terraform
+
+### Step 1: Terraform Configuration File
+
+Terraform configurations are written in `.tf` files. Below is an example `main.tf` file to create an AWS S3 bucket.
 
 ```hcl
-Terraform Cloud/Enterprise settings
-terraform {
-  required_version = ">= 1.6"
-  backend "s3" {
-    bucket = "tf-state-demo"
-    key    = "global/s3/terraform.tfstate"
-    region = "eu-west-2"
+provider "aws" {
+  region = "us-west-2"
+}
+
+resource "aws_s3_bucket" "example_bucket" {
+  bucket = "my-example-bucket"
+  acl    = "private"
+
+  tags = {
+    Name        = "ExampleBucket"
+    Environment = "Dev"
   }
 }
+```
 
-provider "aws" {
-  region = "eu-west-2"
-}
+### Step 2: Initialize Terraform
 
-resource "aws_s3_bucket" "demo" {
-  bucket = "example-demo-bucket"
-}
+Run the following command to initialize the directory and download the required provider plugins:
+
+```bash
+terraform init
+```
+
+### Step 3: Plan the Infrastructure
+
+Generate and review an execution plan to see what Terraform will do:
+
+```bash
+terraform plan
+```
+
+### Step 4: Apply the Configuration
+
+Apply the changes required to reach the desired state of the configuration:
+
+```bash
+terraform apply
+```
+
+### Step 5: Destroy the Infrastructure
+
+To clean up and remove all resources defined in the configuration:
+
+```bash
+terraform destroy
 ```
 
 ---
 
-## 2  Nested **Sub‑Blocks** (inside other blocks)
+## Common Terraform Commands
 
-| Sub‑block                    | Goes inside      | Purpose                                 |
-| ---------------------------- | ---------------- | --------------------------------------- |
-| `backend`                    | `terraform`      | Remote state & locking.                 |
-| `required_providers`         | `terraform`      | Pin provider names/versions.            |
-| `required_version`           | `terraform`      | Pin Terraform CLI version.              |
-| `lifecycle`                  | `resource`       | Fine‑tune create/destroy behaviour.     |
-| `provisioner` / `connection` | `resource` (VMs) | Post‑create scripts & file uploads.     |
-| `dynamic`                    | any block        | Generate nested blocks from a list/map. |
-
----
-
-## 3  Universal **Meta‑Arguments**
-
-| Meta‑arg                 | Applies to           | What it does                                             |
-| ------------------------ | -------------------- | -------------------------------------------------------- |
-| `count`                  | `resource`, `module` | Create *N* identical copies.                             |
-| `for_each`               | `resource`, `module` | One copy per element of a map/set—with names.            |
-| `depends_on`             | `resource`, `module` | Force an explicit dependency.                            |
-| `provider` / `providers` | `resource`, `module` | Pick which provider alias to use.                        |
-| `lifecycle`              | `resource`           | Embed rules such as `prevent_destroy`, `ignore_changes`. |
+| Command                | Description                                                                 |
+|------------------------|-----------------------------------------------------------------------------|
+| `terraform init`       | Initialize a Terraform working directory.                                  |
+| `terraform plan`       | Show changes required by the current configuration.                        |
+| `terraform apply`      | Apply the changes required to reach the desired state.                     |
+| `terraform destroy`    | Destroy the Terraform-managed infrastructure.                              |
+| `terraform fmt`        | Format Terraform configuration files to a canonical format.                |
+| `terraform validate`   | Check whether the configuration is syntactically valid.                    |
+| `terraform output`     | Read an output variable from a state file.                                 |
+| `terraform state`      | Manage Terraform state files.                                              |
+| `terraform show`       | Provide human-readable output from a state or plan file.                   |
 
 ---
 
-## 4  Expression‑Language Reserved Words
+## Configuring Terraform with an AWS Account
 
-| Literal / Keyword | Meaning                                                      |
-| ----------------- | ------------------------------------------------------------ |
-| `true` / `false`  | Boolean values.                                              |
-| `null`            | Unknown / intentionally unset.                               |
-| `for`, `in`       | Used in list/map comprehensions (`for k,v in map : k => v`). |
-| `if`              | Conditional filter in a `for` expression.                    |
-| `? :`             | Ternary operator.                                            |
+To use Terraform with AWS, you need to configure the AWS provider. Below is an example provider configuration:
+
+```hcl
+provider "aws" {
+  region     = "us-west-2"
+  access_key = "your-access-key-id"
+  secret_key = "your-secret-access-key"
+}
+```
+
+> **Note**: It's recommended to use environment variables or an AWS credentials file instead of hardcoding access keys.
+
+### Using Environment Variables
+
+Set the following environment variables for AWS credentials:
+
+```bash
+export AWS_ACCESS_KEY_ID="your-access-key-id"
+export AWS_SECRET_ACCESS_KEY="your-secret-access-key"
+export AWS_DEFAULT_REGION="us-west-2"
+```
+
+### Using AWS IAM Roles
+
+If you are running Terraform on an EC2 instance, you can assign an IAM role to the instance. Terraform will automatically use the instance's IAM role credentials.
 
 ---
 
-## 5  Special‑Purpose Keywords
+## Best Practices for Terraform with AWS
 
-| Keyword                          | Where it appears   | Why you might use it                         |
-| -------------------------------- | ------------------ | -------------------------------------------- |
-| `precondition` / `postcondition` | `resource`, `data` | Assert something is true before/after apply. |
-| `check`                          | top level          | Terraform Test (experimental).               |
-| `cloud`, `workspaces`            | `terraform`        | Settings for Terraform Cloud/Enterprise.     |
-
----
-
-## 6  Using Keywords Effectively
-
-1. **Combine blocks & meta‑args** – a VM resource might use `for_each`, a `lifecycle` block, and two `provisioner` blocks.
-2. **Chain modules** – outputs from one module become variables for another (`module.vpc.vpc_id`). Dependencies are inferred automatically.
-3. **Refactor safely** – add a `moved` block before renaming a resource so state is updated instead of destroy + create.
-4. **Guard rails** – `lifecycle { prevent_destroy = true }` protects critical resources in production.
+1. **Avoid hardcoding credentials**: Use environment variables or AWS IAM roles.
+2. **Use remote state storage**: Store the Terraform state file in a secure backend like AWS S3 with state locking enabled.
+3. **Modular configurations**: Break down configurations into reusable modules.
+4. **Version control**: Keep your Terraform configurations in a Git repository.
+5. **Plan before apply**: Always run `terraform plan` before applying changes.
 
 ---
 
-## 7 Terraform State (TLDR)
+## Resources
 
-| Question                     | Answer                                                        |
-| ---------------------------- | ------------------------------------------------------------- |
-| What is `terraform.tfstate`? | Terraform's record of all managed infrastructure              |
-| Why is it critical?          | Without it, Terraform cannot safely plan or apply changes     |
-| Where should I store it?     | S3/GCS/Blob with locking and encryption; avoid local in teams |
-| Can I edit it?               | No—use `terraform state` commands instead                     |
+- [Terraform Documentation](https://developer.hashicorp.com/terraform/docs)
+- [AWS Provider Documentation](https://registry.terraform.io/providers/hashicorp/aws/latest/docs)
+- [AWS CLI Documentation](https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-welcome.html)
 
-# Security Tips
-1. terraform.tfstate often contains secrets and credentials (e.g., IAM access keys, DB passwords)
-2. Always store it encrypted (S3 server-side encryption, GCS KMS, etc.)
-3. Use IAM policies to restrict access to the state bucket
-4. In Terraform Cloud, secrets in state are encrypted at rest and in transit
+---
 
-`Note: Don’t commit terraform.tfstate to Git`
+## License
 
-## Terraform Import Keyword
-
-| Action                         | Result                                               |
-| ------------------------------ | ---------------------------------------------------- |
-| Create resource in AWS console | ✅ It's live, but Terraform doesn't know about it yet |
-| Run `terraform import`         | ✅ Now Terraform **tracks it in state**               |
-| Write matching `.tf` config    | ✅ Required for ongoing management                    |
-| Forget to write config         | ⚠️ Next `plan` may try to destroy or replace it      |
-
-
-*Last updated May 2025.*
+This repository is licensed under the MIT License. See `LICENSE` for details.

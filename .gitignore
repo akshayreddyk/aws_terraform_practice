@@ -1,0 +1,7 @@
+.venv
+.idea
+*/.terraform
+terraform-creds.sh
+*/terraform.tfstate*
+*/.terraform.lock.hcl
+*/db

@@ -28,14 +28,31 @@ module "iam" {
 }
 
 module "glue_catalog" {
-  source = "./glue_catalog"
+  source      = "./glue_catalog"
+  bucket_name = module.s3.bucket_name
+  glue_iam_role = module.iam.role_arn
+}
+
+module "glue_jobs" {
+  source          = "./glue_jobs"
+  glue_iam_role   = module.iam.role_arn
+  bucket_name     = module.s3.bucket_name
+  customer_database_name = module.glue_catalog.customer_db_name
 }
 
 module "glue_crawler" {
-  source = "./glue_crawler"
-  iam_role_arn = module.iam.role_arn
+  source                 = "./glue_crawler"
+  iam_role_arn           = module.iam.role_arn
   customer_database_name = module.glue_catalog.customer_db_name
-  data_bucket_name = module.s3.bucket_name
+  data_bucket_name       = module.s3.bucket_name
+}
+
+resource "aws_s3_object" "upload_scripts" {
+  for_each = fileset("${path.module}/scripts/", "*")
+  bucket = module.s3.bucket_name
+  key    = "scripts/${each.value}"
+  source = "${path.module}/scripts/${each.value}"
+  source_hash = filemd5("${path.module}/scripts/${each.value}")
 }
 
 

@@ -1,0 +1,184 @@
+# titanic_iceberg_schema.yaml
+# Schema version tracking for Apache Iceberg table evolution
+
+schema_metadata:
+  table_name: "titanic_iceberg"
+  schema_version: "1.0"
+  schema_created_date: "2026-01-11"
+  schema_last_modified: "2026-01-11"
+  iceberg_format_version: "2"  # Iceberg v2 supports row-level updates/deletes
+  description: "Titanic passenger dataset with Iceberg audit columns for ACID transactions"
+
+schema_history:
+  - version: "1.0"
+    date: "2026-01-11"
+    changes: "Initial schema creation with 12 business columns + 6 audit columns"
+    modified_by: "data-engineer"
+    # Add more historical entries as schema evolves:
+    # - version: "1.1"
+    #   date: "2026-02-01"
+    #   changes: "Added cabin_letter column (string)"
+    #   modified_by: "data-engineer"
+
+business_columns:
+  - column_id: 1
+    name: "passengerid"
+    type: "string"
+    nullable: false
+    description: "Unique passenger identifier"
+    added_in_version: "1.0"
+
+  - column_id: 2
+    name: "survived"
+    type: "string"
+    nullable: false
+    description: "Survival status (0 or 1)"
+    added_in_version: "1.0"
+
+  - column_id: 3
+    name: "pclass"
+    type: "string"
+    nullable: false
+    description: "Ticket class (1st, 2nd, 3rd)"
+    added_in_version: "1.0"
+
+  - column_id: 4
+    name: "name"
+    type: "string"
+    nullable: true
+    description: "Passenger full name"
+    added_in_version: "1.0"
+
+  - column_id: 5
+    name: "sex"
+    type: "string"
+    nullable: true
+    description: "Passenger gender (male/female)"
+    added_in_version: "1.0"
+
+  - column_id: 6
+    name: "age"
+    type: "double"
+    nullable: true
+    description: "Passenger age in years"
+    added_in_version: "1.0"
+
+  - column_id: 7
+    name: "sibsp"
+    type: "string"
+    nullable: true
+    description: "Number of siblings/spouses aboard"
+    added_in_version: "1.0"
+
+  - column_id: 8
+    name: "parch"
+    type: "string"
+    nullable: true
+    description: "Number of parents/children aboard"
+    added_in_version: "1.0"
+
+  - column_id: 9
+    name: "ticket"
+    type: "string"
+    nullable: true
+    description: "Ticket number"
+    added_in_version: "1.0"
+
+  - column_id: 10
+    name: "fare"
+    type: "double"
+    nullable: true
+    description: "Ticket fare in pounds"
+    added_in_version: "1.0"
+
+  - column_id: 11
+    name: "cabin"
+    type: "string"
+    nullable: true
+    description: "Cabin number"
+    added_in_version: "1.0"
+
+  - column_id: 12
+    name: "embarked"
+    type: "string"
+    nullable: true
+    description: "Port of embarkation (C/Q/S)"
+    added_in_version: "1.0"
+
+audit_columns:
+  # Iceberg operation marker for CDC patterns
+  - column_id: 101
+    name: "op"
+    type: "string"
+    nullable: true
+    description: "Operation type: I (INSERT), U (UPDATE), D (DELETE)"
+    added_in_version: "1.0"
+    iceberg_special: false
+
+  # Soft delete flag for logical deletion without removing physical records
+  - column_id: 102
+    name: "is_deleted"
+    type: "boolean"
+    nullable: false
+    default_value: "false"
+    description: "Soft delete marker; true if record is logically deleted"
+    added_in_version: "1.0"
+    iceberg_special: false
+
+  # Source system event timestamp (when event occurred upstream)
+  - column_id: 103
+    name: "event_ts"
+    type: "timestamp"
+    nullable: true
+    description: "Source system event timestamp"
+    added_in_version: "1.0"
+    iceberg_special: false
+
+  # Ingestion timestamp (when record entered the lakehouse)
+  - column_id: 104
+    name: "ingested_at"
+    type: "timestamp"
+    nullable: false
+    description: "Timestamp when record was ingested into Iceberg table"
+    added_in_version: "1.0"
+    iceberg_special: false
+
+  # Last modification timestamp of this row-version
+  - column_id: 105
+    name: "updated_at"
+    type: "timestamp"
+    nullable: false
+    description: "Last update timestamp for this row"
+    added_in_version: "1.0"
+    iceberg_special: false
+
+  # Batch or job identifier for data lineage
+  - column_id: 106
+    name: "batch_id"
+    type: "string"
+    nullable: true
+    description: "ETL batch or job identifier for lineage tracking"
+    added_in_version: "1.0"
+    iceberg_special: false
+
+partition_spec:
+  - source_column: "event_ts"
+    transform: "year"
+    partition_name: "event_year"
+    description: "Year extracted from event_ts for partitioning"
+  
+  - source_column: "event_ts"
+    transform: "month"
+    partition_name: "event_month"
+    description: "Month extracted from event_ts for partitioning"
+  
+  - source_column: "event_ts"
+    transform: "day"
+    partition_name: "event_day"
+    description: "Day extracted from event_ts for partitioning"
+
+table_properties:
+  format: "parquet"
+  iceberg_compat_version: "2"  # Enable row-level deletes/updates (v2+)
+  write_delete_format: "copy-on-write"  # Use copy-on-write for deletes (performant for most use cases)
+  enable_table_versioning: true

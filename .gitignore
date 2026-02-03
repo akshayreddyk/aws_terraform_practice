@@ -1,7 +1,7 @@
 .venv
 .idea
 */.terraform
-terraform-creds.sh
+AWS_demo/terraform-creds.sh
 */terraform.tfstate*
 */.terraform.lock.hcl
 */db
